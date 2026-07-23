@@ -1,0 +1,875 @@
+{
+  "$defs": {
+    "Assertion": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 64,
+          "minLength": 2,
+          "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/AssertionKind"
+        },
+        "target": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "minLength": 2,
+              "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "const": "runtime",
+              "type": "string"
+            }
+          ],
+          "title": "Target"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "target"
+      ],
+      "title": "Assertion",
+      "type": "object"
+    },
+    "AssertionKind": {
+      "enum": [
+        "vulnerable_behavior_succeeds",
+        "patched_behavior_blocked",
+        "detection_matches",
+        "benign_control_no_alert",
+        "legitimate_behavior_preserved",
+        "cleanup_complete"
+      ],
+      "title": "AssertionKind",
+      "type": "string"
+    },
+    "Author": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "Author",
+      "type": "object"
+    },
+    "BenignControl": {
+      "additionalProperties": false,
+      "properties": {
+        "definition": {
+          "maxLength": 240,
+          "minLength": 1,
+          "title": "Definition",
+          "type": "string"
+        },
+        "id": {
+          "maxLength": 64,
+          "minLength": 2,
+          "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "targets": {
+          "items": {
+            "maxLength": 64,
+            "minLength": 2,
+            "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Targets",
+          "type": "array"
+        },
+        "timeout_seconds": {
+          "maximum": 300,
+          "minimum": 1,
+          "title": "Timeout Seconds",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "definition",
+        "targets",
+        "timeout_seconds"
+      ],
+      "title": "BenignControl",
+      "type": "object"
+    },
+    "DetectionRule": {
+      "additionalProperties": false,
+      "properties": {
+        "format": {
+          "const": "sigma",
+          "title": "Format",
+          "type": "string"
+        },
+        "id": {
+          "maxLength": 64,
+          "minLength": 2,
+          "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "rule": {
+          "maxLength": 240,
+          "minLength": 1,
+          "title": "Rule",
+          "type": "string"
+        },
+        "telemetry_sources": {
+          "items": {
+            "maxLength": 64,
+            "minLength": 2,
+            "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Telemetry Sources",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "format",
+        "rule",
+        "telemetry_sources"
+      ],
+      "title": "DetectionRule",
+      "type": "object"
+    },
+    "Difficulty": {
+      "enum": [
+        "beginner",
+        "intermediate",
+        "advanced"
+      ],
+      "title": "Difficulty",
+      "type": "string"
+    },
+    "EmulationPlan": {
+      "additionalProperties": false,
+      "properties": {
+        "definition": {
+          "maxLength": 240,
+          "minLength": 1,
+          "title": "Definition",
+          "type": "string"
+        },
+        "id": {
+          "maxLength": 64,
+          "minLength": 2,
+          "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "max_attempts": {
+          "maximum": 100,
+          "minimum": 1,
+          "title": "Max Attempts",
+          "type": "integer"
+        },
+        "targets": {
+          "items": {
+            "maxLength": 64,
+            "minLength": 2,
+            "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Targets",
+          "type": "array"
+        },
+        "timeout_seconds": {
+          "maximum": 300,
+          "minimum": 1,
+          "title": "Timeout Seconds",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "definition",
+        "targets",
+        "timeout_seconds",
+        "max_attempts"
+      ],
+      "title": "EmulationPlan",
+      "type": "object"
+    },
+    "GroundTruth": {
+      "additionalProperties": false,
+      "properties": {
+        "definition": {
+          "maxLength": 240,
+          "minLength": 1,
+          "title": "Definition",
+          "type": "string"
+        },
+        "participant_visible": {
+          "const": false,
+          "title": "Participant Visible",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "definition",
+        "participant_visible"
+      ],
+      "title": "GroundTruth",
+      "type": "object"
+    },
+    "NetworkConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 64,
+          "minLength": 2,
+          "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "internal": {
+          "const": true,
+          "title": "Internal",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "internal"
+      ],
+      "title": "NetworkConfig",
+      "type": "object"
+    },
+    "ResourceLimits": {
+      "additionalProperties": false,
+      "properties": {
+        "max_cpus": {
+          "exclusiveMinimum": 0,
+          "maximum": 4.0,
+          "title": "Max Cpus",
+          "type": "number"
+        },
+        "max_disk_megabytes": {
+          "maximum": 4096,
+          "minimum": 64,
+          "title": "Max Disk Megabytes",
+          "type": "integer"
+        },
+        "max_log_megabytes": {
+          "maximum": 512,
+          "minimum": 1,
+          "title": "Max Log Megabytes",
+          "type": "integer"
+        },
+        "max_memory_megabytes": {
+          "maximum": 6144,
+          "minimum": 128,
+          "title": "Max Memory Megabytes",
+          "type": "integer"
+        },
+        "max_processes": {
+          "maximum": 512,
+          "minimum": 16,
+          "title": "Max Processes",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "max_memory_megabytes",
+        "max_cpus",
+        "max_processes",
+        "max_disk_megabytes",
+        "max_log_megabytes"
+      ],
+      "title": "ResourceLimits",
+      "type": "object"
+    },
+    "RuntimeConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "definition": {
+          "maxLength": 240,
+          "minLength": 1,
+          "title": "Definition",
+          "type": "string"
+        },
+        "egress": {
+          "const": "denied",
+          "title": "Egress",
+          "type": "string"
+        },
+        "engine": {
+          "const": "compose",
+          "title": "Engine",
+          "type": "string"
+        },
+        "image_pull": {
+          "const": "never",
+          "title": "Image Pull",
+          "type": "string"
+        },
+        "step_timeout_seconds": {
+          "maximum": 300,
+          "minimum": 1,
+          "title": "Step Timeout Seconds",
+          "type": "integer"
+        },
+        "total_timeout_seconds": {
+          "maximum": 1800,
+          "minimum": 1,
+          "title": "Total Timeout Seconds",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "engine",
+        "definition",
+        "total_timeout_seconds",
+        "step_timeout_seconds",
+        "egress",
+        "image_pull"
+      ],
+      "title": "RuntimeConfig",
+      "type": "object"
+    },
+    "ScenarioVersions": {
+      "additionalProperties": false,
+      "properties": {
+        "patched": {
+          "$ref": "#/$defs/VersionReference"
+        },
+        "vulnerable": {
+          "$ref": "#/$defs/VersionReference"
+        }
+      },
+      "required": [
+        "vulnerable",
+        "patched"
+      ],
+      "title": "ScenarioVersions",
+      "type": "object"
+    },
+    "SecurityPolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "capabilities_add": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 0,
+          "title": "Capabilities Add",
+          "type": "array"
+        },
+        "capabilities_drop": {
+          "items": {
+            "const": "ALL",
+            "type": "string"
+          },
+          "maxItems": 1,
+          "minItems": 1,
+          "title": "Capabilities Drop",
+          "type": "array"
+        },
+        "devices": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 0,
+          "title": "Devices",
+          "type": "array"
+        },
+        "docker_socket": {
+          "const": false,
+          "title": "Docker Socket",
+          "type": "boolean"
+        },
+        "host_paths": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 0,
+          "title": "Host Paths",
+          "type": "array"
+        },
+        "no_new_privileges": {
+          "const": true,
+          "title": "No New Privileges",
+          "type": "boolean"
+        },
+        "privileged": {
+          "const": false,
+          "title": "Privileged",
+          "type": "boolean"
+        },
+        "published_host": {
+          "const": "127.0.0.1",
+          "title": "Published Host",
+          "type": "string"
+        },
+        "read_only_root_filesystem": {
+          "const": true,
+          "title": "Read Only Root Filesystem",
+          "type": "boolean"
+        },
+        "root_user": {
+          "const": false,
+          "title": "Root User",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "privileged",
+        "root_user",
+        "docker_socket",
+        "host_paths",
+        "devices",
+        "published_host",
+        "no_new_privileges",
+        "read_only_root_filesystem",
+        "capabilities_drop",
+        "capabilities_add"
+      ],
+      "title": "SecurityPolicy",
+      "type": "object"
+    },
+    "SeedConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "generator_version": {
+          "maxLength": 32,
+          "pattern": "^(?:0|[1-9]\\d*)\\.(?:0|[1-9]\\d*)\\.(?:0|[1-9]\\d*)$",
+          "title": "Generator Version",
+          "type": "string"
+        },
+        "required": {
+          "const": true,
+          "title": "Required",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "required",
+        "generator_version"
+      ],
+      "title": "SeedConfig",
+      "type": "object"
+    },
+    "ServiceConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "compose_service": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "title": "Compose Service",
+          "type": "string"
+        },
+        "healthcheck_required": {
+          "const": true,
+          "title": "Healthcheck Required",
+          "type": "boolean"
+        },
+        "id": {
+          "maxLength": 64,
+          "minLength": 2,
+          "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "networks": {
+          "items": {
+            "maxLength": 64,
+            "minLength": 2,
+            "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Networks",
+          "type": "array"
+        },
+        "role": {
+          "$ref": "#/$defs/ServiceRole"
+        },
+        "volumes": {
+          "items": {
+            "maxLength": 64,
+            "minLength": 2,
+            "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "title": "Volumes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "compose_service",
+        "role",
+        "networks",
+        "volumes",
+        "healthcheck_required"
+      ],
+      "title": "ServiceConfig",
+      "type": "object"
+    },
+    "ServiceRole": {
+      "enum": [
+        "attacker",
+        "application",
+        "proxy",
+        "database",
+        "activity",
+        "collector"
+      ],
+      "title": "ServiceRole",
+      "type": "string"
+    },
+    "StandardsMappings": {
+      "additionalProperties": false,
+      "properties": {
+        "attack": {
+          "items": {
+            "maxLength": 128,
+            "minLength": 2,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Attack",
+          "type": "array"
+        },
+        "d3fend": {
+          "items": {
+            "maxLength": 128,
+            "minLength": 2,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+            "type": "string"
+          },
+          "title": "D3Fend",
+          "type": "array"
+        },
+        "owasp": {
+          "items": {
+            "maxLength": 128,
+            "minLength": 2,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Owasp",
+          "type": "array"
+        },
+        "references": {
+          "items": {
+            "maxLength": 500,
+            "minLength": 12,
+            "pattern": "^https://[^\\s]+$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "References",
+          "type": "array"
+        }
+      },
+      "required": [
+        "attack",
+        "d3fend",
+        "owasp",
+        "references"
+      ],
+      "title": "StandardsMappings",
+      "type": "object"
+    },
+    "TelemetryKind": {
+      "enum": [
+        "proxy",
+        "authentication",
+        "application",
+        "database",
+        "network"
+      ],
+      "title": "TelemetryKind",
+      "type": "string"
+    },
+    "TelemetrySource": {
+      "additionalProperties": false,
+      "properties": {
+        "definition": {
+          "maxLength": 240,
+          "minLength": 1,
+          "title": "Definition",
+          "type": "string"
+        },
+        "id": {
+          "maxLength": 64,
+          "minLength": 2,
+          "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/TelemetryKind"
+        },
+        "service": {
+          "maxLength": 64,
+          "minLength": 2,
+          "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+          "title": "Service",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "service",
+        "kind",
+        "definition"
+      ],
+      "title": "TelemetrySource",
+      "type": "object"
+    },
+    "VersionReference": {
+      "additionalProperties": false,
+      "properties": {
+        "build_target": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "title": "Build Target",
+          "type": "string"
+        },
+        "service": {
+          "maxLength": 64,
+          "minLength": 2,
+          "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+          "title": "Service",
+          "type": "string"
+        }
+      },
+      "required": [
+        "service",
+        "build_target"
+      ],
+      "title": "VersionReference",
+      "type": "object"
+    },
+    "VolumeConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "ephemeral": {
+          "const": true,
+          "title": "Ephemeral",
+          "type": "boolean"
+        },
+        "id": {
+          "maxLength": 64,
+          "minLength": 2,
+          "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "max_size_megabytes": {
+          "maximum": 4096,
+          "minimum": 1,
+          "title": "Max Size Megabytes",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "ephemeral",
+        "max_size_megabytes"
+      ],
+      "title": "VolumeConfig",
+      "type": "object"
+    }
+  },
+  "$id": "https://raw.githubusercontent.com/k0sec-br/K0Proof/develop/schema/manifest-v0.1.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Complete manifest contract for one experimental Scenario Pack.",
+  "properties": {
+    "assertions": {
+      "items": {
+        "$ref": "#/$defs/Assertion"
+      },
+      "minItems": 1,
+      "title": "Assertions",
+      "type": "array"
+    },
+    "authors": {
+      "items": {
+        "$ref": "#/$defs/Author"
+      },
+      "minItems": 1,
+      "title": "Authors",
+      "type": "array"
+    },
+    "benign_controls": {
+      "items": {
+        "$ref": "#/$defs/BenignControl"
+      },
+      "minItems": 1,
+      "title": "Benign Controls",
+      "type": "array"
+    },
+    "description": {
+      "maxLength": 2000,
+      "minLength": 1,
+      "title": "Description",
+      "type": "string"
+    },
+    "detections": {
+      "items": {
+        "$ref": "#/$defs/DetectionRule"
+      },
+      "minItems": 1,
+      "title": "Detections",
+      "type": "array"
+    },
+    "difficulty": {
+      "$ref": "#/$defs/Difficulty"
+    },
+    "emulation": {
+      "items": {
+        "$ref": "#/$defs/EmulationPlan"
+      },
+      "minItems": 1,
+      "title": "Emulation",
+      "type": "array"
+    },
+    "ground_truth": {
+      "$ref": "#/$defs/GroundTruth"
+    },
+    "id": {
+      "maxLength": 64,
+      "minLength": 2,
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+      "title": "Id",
+      "type": "string"
+    },
+    "license": {
+      "maxLength": 128,
+      "minLength": 2,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+      "title": "License",
+      "type": "string"
+    },
+    "mappings": {
+      "$ref": "#/$defs/StandardsMappings"
+    },
+    "name": {
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+    },
+    "networks": {
+      "items": {
+        "$ref": "#/$defs/NetworkConfig"
+      },
+      "minItems": 1,
+      "title": "Networks",
+      "type": "array"
+    },
+    "prerequisites": {
+      "items": {
+        "maxLength": 256,
+        "minLength": 1,
+        "type": "string"
+      },
+      "title": "Prerequisites",
+      "type": "array"
+    },
+    "resources": {
+      "$ref": "#/$defs/ResourceLimits"
+    },
+    "runtime": {
+      "$ref": "#/$defs/RuntimeConfig"
+    },
+    "scenario_version": {
+      "maxLength": 32,
+      "pattern": "^(?:0|[1-9]\\d*)\\.(?:0|[1-9]\\d*)\\.(?:0|[1-9]\\d*)$",
+      "title": "Scenario Version",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "0.1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "security": {
+      "$ref": "#/$defs/SecurityPolicy"
+    },
+    "seed": {
+      "$ref": "#/$defs/SeedConfig"
+    },
+    "services": {
+      "items": {
+        "$ref": "#/$defs/ServiceConfig"
+      },
+      "minItems": 1,
+      "title": "Services",
+      "type": "array"
+    },
+    "telemetry": {
+      "items": {
+        "$ref": "#/$defs/TelemetrySource"
+      },
+      "minItems": 1,
+      "title": "Telemetry",
+      "type": "array"
+    },
+    "versions": {
+      "$ref": "#/$defs/ScenarioVersions"
+    },
+    "volumes": {
+      "items": {
+        "$ref": "#/$defs/VolumeConfig"
+      },
+      "title": "Volumes",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "scenario_version",
+    "id",
+    "name",
+    "description",
+    "license",
+    "authors",
+    "difficulty",
+    "prerequisites",
+    "runtime",
+    "networks",
+    "volumes",
+    "services",
+    "versions",
+    "seed",
+    "resources",
+    "security",
+    "emulation",
+    "telemetry",
+    "detections",
+    "ground_truth",
+    "benign_controls",
+    "assertions",
+    "mappings"
+  ],
+  "title": "K0Proof Scenario Manifest v0.1",
+  "type": "object"
+}
