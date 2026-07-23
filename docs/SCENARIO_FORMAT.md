@@ -1,21 +1,26 @@
-# Proposta de formato de cenário
+# Formato de cenário
 
-**Status:** rascunho para discussão; não é um schema final
-**Decisão necessária:** issue e ADR antes de estabilizar campos ou versões
+**Status:** contrato experimental `0.1`; sujeito a mudanças incompatíveis antes
+de uma versão estável
 
-## Princípios
+O Scenario Manifest descreve a intenção revisável de um laboratório K0Proof. Sua
+validação é somente leitura: ela não inicia containers, não executa emulação e
+não acessa a rede. A decisão arquitetural está no
+[ADR 0004](adr/0004-experimental-scenario-manifest.md).
 
-- legível e revisável em YAML;
-- validável antes de criar recursos;
-- comportamento ofensivo restrito a alvos declarados;
-- caminhos confinados à raiz do Scenario Pack;
-- limites explícitos, sem defaults inseguros;
-- versões vulnerável e corrigida identificáveis;
-- ground truth separado de telemetria e detecção;
-- compatibilidade versionada;
-- extensões futuras sem prometer suporte atual.
+## Fontes de verdade
 
-## Estrutura do pack
+- modelo executável: [`src/k0proof/manifest/models.py`](../src/k0proof/manifest/models.py);
+- JSON Schema gerado: [`schema/manifest-v0.1.json`](../schema/manifest-v0.1.json);
+- exemplo completo:
+  [`examples/manifests/manifest-v0.1.example.yml`](../examples/manifests/manifest-v0.1.example.yml);
+- exemplo rejeitado:
+  [`examples/manifests/manifest-v0.1.invalid.yml`](../examples/manifests/manifest-v0.1.invalid.yml).
+
+O modelo Pydantic é a fonte primária. O JSON Schema deve ser regenerado e
+revisado sempre que o modelo mudar.
+
+## Estrutura esperada do pack
 
 ```text
 scenarios/<scenario-id>/
@@ -24,55 +29,81 @@ scenarios/<scenario-id>/
 ├── emulation/
 ├── detections/
 ├── telemetry/
+├── ground-truth/
 ├── remediation/
 ├── benign-controls/
 ├── lesson/
 └── tests/
 ```
 
-Diretórios podem começar vazios em um exemplo de schema, mas um cenário publicável precisará satisfazer todos os critérios do nível de maturidade definido futuramente.
+O manifest pode referenciar arquivos nas áreas necessárias ao contrato. A
+existência desses arquivos e o confinamento na raiz do pack são verificados pelo
+loader. A semântica interna de Compose, emulação, telemetria, Sigma, ground truth
+e controles será validada pelas respectivas fases; aceitar um path não torna o
+conteúdo do arquivo confiável ou executável.
 
-## Seções candidatas do manifest
+## Campos de nível superior
 
-| Seção | Responsabilidade |
+Todos os campos abaixo são obrigatórios. Campos desconhecidos são rejeitados em
+qualquer seção.
+
+| Campo | Contrato `0.1` |
 | --- | --- |
-| `schema_version` | versão do contrato do manifest |
-| `id`, `name`, `description` | identidade e explicação |
-| `authors` | autoria preservada |
-| `difficulty`, `prerequisites` | experiência educacional |
-| `runtime` | engine, versão e timeouts |
-| `services` | serviços e builds/imagens permitidos |
-| `networks`, `volumes` | topologia e armazenamento efêmero |
-| `seed` | estratégia e dados controlados |
-| `versions` | referências vulnerável e corrigida |
-| `emulation` | ações estruturadas e alvos internos |
-| `telemetry` | fontes, raw data e normalização |
-| `detections` | regras e subconjunto necessário |
-| `ground_truth` | resposta separada |
-| `benign_controls` | ações e resultados legítimos |
-| `assertions` | critérios de aprovação |
-| `resources` | CPU, memória, PIDs, disco e duração |
-| `security` | requisitos verificáveis |
-| `mappings` | ATT&CK, D3FEND, OWASP e referências |
+| `schema_version` | valor literal `"0.1"` |
+| `scenario_version` | versão `MAJOR.MINOR.PATCH` do conteúdo |
+| `id` | ID estável em kebab-case |
+| `name`, `description` | texto de uma linha |
+| `license` | identificador de licença |
+| `authors` | uma ou mais entradas com `name` |
+| `difficulty` | `beginner`, `intermediate` ou `advanced` |
+| `prerequisites` | lista, que pode ser vazia |
+| `runtime` | engine, definição, timeouts e política offline |
+| `networks`, `volumes`, `services` | topologia permitida |
+| `versions` | build targets vulnerável e corrigido |
+| `seed` | exigência e versão do gerador |
+| `resources` | limites obrigatórios |
+| `security` | valores seguros obrigatórios |
+| `emulation` | definições estruturadas e alvos internos |
+| `telemetry` | fontes declaradas |
+| `detections` | regras Sigma e fontes usadas |
+| `ground_truth` | definição separada e não visível |
+| `benign_controls` | definições e alvos legítimos |
+| `assertions` | critérios obrigatórios de regressão |
+| `mappings` | ATT&CK, D3FEND, OWASP e referências HTTPS |
 
-## Exemplo ilustrativo
+IDs usam letras minúsculas, números e hífens, começam por letra e possuem entre
+2 e 64 caracteres. Nomes Compose também podem usar `_`. Versões usam três
+componentes numéricos sem prefixo `v`.
 
-O trecho abaixo serve para discussão e deve falhar em uma futura validação se campos obrigatórios ainda não estiverem definidos:
+## Runtime e topologia
+
+`runtime` aceita somente:
 
 ```yaml
-schema_version: "0-draft"
-id: operation-eclipse
-name: Operation Eclipse
-description: Reproducible authentication and access-control incident regression lab.
-authors:
-  - name: K0Proof contributors
-difficulty: beginner
-
 runtime:
   engine: compose
+  definition: lab/compose.yml
   total_timeout_seconds: 600
+  step_timeout_seconds: 60
   egress: denied
+  image_pull: never
+```
 
+O timeout de etapa não pode exceder o timeout total. Cada rede deve ter
+`internal: true`; cada volume deve ter `ephemeral: true` e tamanho máximo
+explícito. Serviços referenciam IDs conhecidos de redes e volumes, indicam um
+papel documentado e exigem health check. Os papéis aceitos são `attacker`,
+`application`, `proxy`, `database`, `activity` e `collector`.
+
+O manifest não substitui a validação da definição Compose. O futuro preflight
+deverá provar que o arquivo implementa exatamente as restrições declaradas.
+
+## Versões e seed
+
+As versões vulnerável e corrigida devem apontar para o mesmo serviço e para
+build targets diferentes:
+
+```yaml
 versions:
   vulnerable:
     service: application
@@ -83,81 +114,146 @@ versions:
 
 seed:
   required: true
-  generator_version: "draft"
+  generator_version: "0.1.0"
+```
 
-resources:
-  max_memory_megabytes: 4096
-  max_cpus: 2
-  max_processes: 256
+As três dimensões não são intercambiáveis:
 
+- `schema_version` controla o formato do manifest;
+- `scenario_version` controla o conteúdo do Scenario Pack;
+- `seed.generator_version` controla o algoritmo que deriva dados e ações.
+
+## Limites globais
+
+O cenário pode reduzir os tetos, mas não omitir ou ultrapassar nenhum deles.
+
+| Limite | Intervalo aceito |
+| --- | --- |
+| manifest YAML | até 262.144 bytes |
+| `total_timeout_seconds` | 1–1.800 |
+| `step_timeout_seconds` | 1–300 |
+| `max_memory_megabytes` | 128–6.144 |
+| `max_cpus` | maior que 0 e até 4 |
+| `max_processes` | 16–512 |
+| `max_disk_megabytes` | 64–4.096 |
+| `max_log_megabytes` | 1–512 |
+| volume `max_size_megabytes` | 1–4.096 |
+| emulação `max_attempts` | 1–100 |
+
+Inteiros são validados sem coerção de strings ou floats. Valores booleanos
+precisam ser `true` ou `false`; `0`, `1` e strings parecidas são rejeitados.
+
+## Política de segurança
+
+O bloco completo é obrigatório:
+
+```yaml
 security:
   privileged: false
   root_user: false
   docker_socket: false
   host_paths: []
+  devices: []
   published_host: 127.0.0.1
-
-mappings:
-  attack: []
-  d3fend: []
-  owasp: []
+  no_new_privileges: true
+  read_only_root_filesystem: true
+  capabilities_drop:
+    - ALL
+  capabilities_add: []
 ```
 
-Não há comandos shell, credenciais ou imagens reais no exemplo. A estrutura de `emulation`, `telemetry`, `detections`, `ground_truth`, `benign_controls` e `assertions` foi intencionalmente omitida até que casos de uso sejam discutidos.
+Não existe opção no schema `0.1` para liberar egress, publicar em interfaces
+externas, adicionar capabilities, usar device, montar path do host ou Docker
+socket, executar como root ou usar modo privilegiado. Exceções exigem revisão do
+threat model e uma nova decisão de formato; não podem ser inseridas como campo
+desconhecido.
 
-## Validações propostas
+## Emulação, evidência e detecção
 
-### Identidade
+Emulações e controles benignos referenciam arquivos relativos e alvos por ID de
+serviço. Não aceitam `command`, `shell`, `target_url`, hostname externo,
+variáveis de ambiente ou hooks arbitrários.
 
-- `id` em kebab-case, estável e único;
-- versão de schema suportada;
-- autores e licença do conteúdo;
-- dificuldade dentro de enumeração documentada.
+Fontes de telemetria declaram `service`, `kind` e `definition`. Os tipos aceitos
+são `proxy`, `authentication`, `application`, `database` e `network`. A
+normalização será definida pela fase de telemetria.
 
-### Paths e execução
+Cada detecção usa `format: sigma`, referencia um arquivo de regra e uma ou mais
+fontes de telemetria declaradas. Isso não promete compatibilidade Sigma
+completa. Ground truth possui somente um arquivo separado e
+`participant_visible: false`; não há campo para ligá-lo à detecção.
 
-- caminhos relativos canonicalizados dentro do pack;
-- sem `..`, symlink escapando da raiz ou glob irrestrito;
-- ações em listas estruturadas, sem shell arbitrário;
-- destino de emulação deve ser um serviço declarado;
-- nenhum hostname/IP fornecido externamente.
+## Assertions obrigatórias
 
-### Runtime
+Cada manifest precisa conter pelo menos uma assertion de cada tipo:
 
-- egress negado;
-- portas somente em loopback;
-- usuário não root, capabilities removidas e sem privilégio;
-- nenhuma montagem do Docker socket, devices ou paths do host;
-- timeouts e limites maiores que zero e abaixo de tetos globais;
-- volumes efêmeros, salvo exportação explícita.
+| Tipo | Alvo válido |
+| --- | --- |
+| `vulnerable_behavior_succeeds` | ID de emulação |
+| `patched_behavior_blocked` | ID de emulação |
+| `detection_matches` | ID de detecção |
+| `benign_control_no_alert` | ID de controle benigno |
+| `legitimate_behavior_preserved` | ID de controle benigno |
+| `cleanup_complete` | literal `runtime` |
 
-### Integridade do exercício
+IDs são únicos por coleção. Referências desconhecidas entre serviços, redes,
+volumes, versões, emulações, telemetria, detecções, controles e assertions são
+rejeitadas.
 
-- versões vulnerável e corrigida distintas e rastreáveis;
-- mesma seed aceita por ambas;
-- evidências esperadas possuem origem definida;
-- ground truth não aparece como input de detecção;
-- pelo menos um controle benigno e um teste legítimo;
-- critérios distinguem resultado funcional, detecção e cleanup.
+## Paths e YAML
 
-## Versionamento
+Paths do manifest:
 
-`schema_version` deve versionar breaking changes do formato. A versão do cenário é uma dimensão separada. A política exata só será definida quando houver protótipo e testes de migração.
+- são relativos à raiz do Scenario Pack e têm até 240 caracteres;
+- usam `/` e segmentos ASCII formados por letras, números, `.`, `_` e `-`;
+- não aceitam path absoluto, segmento vazio, `.` ou `..`, backslash, espaços ou
+  prefixo de drive;
+- precisam apontar para arquivo regular existente quando a verificação de
+  referências estiver ativa;
+- não podem escapar da raiz real do pack por symlink.
 
-## Extensibilidade
+O loader aceita exatamente um documento YAML UTF-8. Aliases, chaves duplicadas,
+tags inseguras, raiz diferente de mapping e arquivos acima do limite são
+rejeitados.
 
-Campos desconhecidos devem ser rejeitados nas seções de segurança e execução. Metadados educacionais podem aceitar extensões namespaced futuramente. Não haverá hooks arbitrários como mecanismo de extensão no MVP.
+## Uso pela API
 
-## Perguntas para a issue de schema
+Instale o projeto localmente e valide um pack:
 
-1. Manifest referencia Compose ou descreve serviços de forma independente?
-2. Como representar ações sem criar uma linguagem de shell?
-3. Quais limites são globais e quais podem ser reduzidos pelo cenário?
-4. Como versionar geradores de seed?
-5. Quais campos OCSF entram no mínimo normalizado?
-6. Correlação Sigma pertence ao manifest ou às regras?
-7. Como validar compatibilidade Compose/Podman?
-8. Como empacotar ground truth sem expô-lo no modo investigação?
+```python
+from k0proof import ManifestError, load_manifest
+
+try:
+    manifest = load_manifest("scenarios/operation-eclipse/manifest.yml")
+except ManifestError as error:
+    print(error)
+else:
+    print(manifest.id, manifest.scenario_version)
+```
+
+Erros de contrato usam `ManifestValidationError.issues`. Cada item possui
+`location`, `message` e `code`, por exemplo:
+
+```text
+runtime.definition: Value error, must be relative to the Scenario Pack root
+```
+
+Erros de leitura e paths usam `ManifestLoadError` e `ManifestPathError`. O
+helper `validation_context()` omite o payload bruto que o Pydantic associa aos
+erros. Mensagens ainda podem citar identificadores curtos para indicar
+referências inválidas e devem ser tratadas como dados não confiáveis ao
+renderizar.
+
+## Gerar e validar o JSON Schema
+
+```bash
+python scripts/export_manifest_schema.py
+pytest tests/manifest/test_schema.py
+```
+
+O teste falha se o JSON Schema versionado divergir do modelo. A versão `0.1`
+continua experimental: não há compromisso de migração automática nem
+compatibilidade com manifests futuros.
 
 ## Referências
 

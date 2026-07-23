@@ -1,6 +1,6 @@
 # Arquitetura
 
-**Status:** proposta inicial; contratos ainda não estabilizados
+**Status:** arquitetura incremental; Scenario Manifest `0.1` experimental
 
 ## Objetivos arquiteturais
 
@@ -59,7 +59,21 @@ Descobre packs locais sem buscar código remoto durante a execução. Resolve ca
 
 ### Manifest validator
 
-Valida estrutura, versões suportadas, limites e referências antes de iniciar recursos. A validação sem efeitos colaterais deve ser possível. O formato está em discussão em [SCENARIO_FORMAT.md](SCENARIO_FORMAT.md).
+Implementado como pacote Python sem efeitos de runtime. O loader aceita um
+único documento YAML UTF-8, limitado a 256 KiB, e rejeita aliases, chaves
+duplicadas, campos desconhecidos e arquivos referenciados que escapem da raiz do
+pack. Modelos Pydantic imutáveis validam a versão `0.1`, limites, política de
+segurança e integridade das referências.
+
+O JSON Schema é gerado a partir do modelo, e erros estruturados expõem campo,
+mensagem e código sem serializar o payload bruto de entrada no contexto de
+diagnóstico. O formato permanece experimental e está documentado em
+[SCENARIO_FORMAT.md](SCENARIO_FORMAT.md) e no
+[ADR 0004](adr/0004-experimental-scenario-manifest.md).
+
+O validator não interpreta arquivos referenciados nem prova que Compose aplica
+o contrato. Essa verificação cruzada pertence ao preflight do Lifecycle
+orchestrator e precisa ocorrer antes da criação de recursos.
 
 ### Seed resolver
 
@@ -169,20 +183,27 @@ O primeiro subconjunto poderá considerar seleções, AND, OR, NOT, contagem, ag
 
 ## Stack avaliada
 
-- Python: ecossistema acessível e adequado a CLI, validação e dados;
+- Python 3.11 ou superior: baseline implementada para pacote, validação e testes;
 - Typer: CLI tipada e didática;
-- Pydantic: schema e mensagens de validação;
-- pytest: testes unitários e de integração;
+- Pydantic: adotado para o contrato tipado e JSON Schema experimental;
+- PyYAML: adotado com loader seguro e restrições adicionais;
+- pytest, Ruff e mypy: adotados para testes, lint, formatação e tipagem;
 - Docker Compose: descrição local de serviços, redes e volumes;
 - JSON: representação inicial legível;
 - Parquet/DuckDB: candidatos para análise eficiente;
 - pySigma: candidato para parsing/conversão.
 
-Escolhas além dos três ADRs iniciais ainda não são finais. Cada dependência deve justificar benefício, custo, complexidade, impacto em contribuidores e recursos.
+Typer, Docker Compose como implementação de runtime, Parquet, DuckDB e pySigma
+continuam planejados ou em avaliação. Cada dependência deve justificar
+benefício, custo, complexidade, impacto em contribuidores e recursos.
 
 ## Qualidade
 
-Testes planejados cobrem schema, CLI, seed, ciclo de vida, cleanup, isolamento, limites, integração, cenário, detecção, falso positivo, patch, comportamento legítimo e documentação. CI de pull requests não receberá segredos e não executará cenários não confiáveis com privilégios.
+Testes do manifest já cobrem schema, parsing defensivo, limites, referências,
+paths, exemplos e entradas inseguras. Testes futuros cobrirão CLI, seed, ciclo de
+vida, cleanup, isolamento, integração, cenário, detecção, falso positivo, patch,
+comportamento legítimo e documentação. CI de pull requests não receberá segredos
+e não executará cenários não confiáveis com privilégios.
 
 ## Referências
 

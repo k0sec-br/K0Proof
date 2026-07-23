@@ -1,6 +1,6 @@
 # Threat model
 
-**Status:** baseline da fundação
+**Status:** baseline ativa; controles do manifest `0.1` implementados
 **Método:** análise de ativos, limites de confiança, ameaças e controles; revisão obrigatória a cada mudança de runtime
 
 ## Objetivo de segurança
@@ -89,7 +89,12 @@ Manifest, imagens, logs, nomes de arquivos e contribuição externa são entrada
 
 **Ameaça:** traversal, command injection, YAML inseguro ou referência fora do pack.
 
-**Controles:** parser seguro; schema fechado onde adequado; listas de comandos estruturadas em vez de shell; caminhos canonicalizados dentro da raiz; nenhuma interpolação arbitrária; limites de tamanho; validação sem efeitos colaterais.
+**Controles:** o manifest `0.1` usa loader seguro, schema fechado, limite de
+256 KiB, um único documento YAML e rejeição de aliases e chaves duplicadas; não
+aceita shell, hooks ou alvos externos; paths relativos são validados e resolvidos
+dentro da raiz real do pack, inclusive após symlinks; a validação não cria
+recursos. A semântica dos arquivos referenciados e sua aplicação pelo runtime
+continuam sendo limites não confiáveis até o preflight.
 
 ### Supply chain
 
@@ -135,7 +140,19 @@ Manifest, imagens, logs, nomes de arquivos e contribuição externa são entrada
 
 Uma proposta que viole esses requisitos deve ser rejeitada ou precedida por revisão explícita do threat model e decisão de mantenedores. Containers continuam insuficientes para conteúdo de alto risco.
 
-## Validação futura
+## Validação implementada e futura
+
+Implementado no contrato `0.1`:
+
+- schema fechado e versionado;
+- limites globais obrigatórios no manifest;
+- política declarativa sem privilégio, root, Docker socket, host paths, devices,
+  capabilities adicionadas, egress ou publicação externa;
+- paths confinados ao pack;
+- referências cruzadas e tipos de assertions;
+- parsing YAML defensivo sem efeitos de runtime.
+
+Ainda depende do Runner e de cenários executáveis:
 
 - teste automatizado de configuração Compose;
 - teste de egress negativo;

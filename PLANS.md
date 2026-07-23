@@ -10,7 +10,11 @@ Governança, documentação, repositório, segurança inicial, templates, labels
 
 ## Fase 1 — Schema
 
-Discutir e implementar o modelo Pydantic do manifest, validação, mensagens de erro, exemplos e testes. O documento [docs/SCENARIO_FORMAT.md](docs/SCENARIO_FORMAT.md) é uma proposta, não um schema final.
+Discutir e implementar o modelo Pydantic do manifest, validação, mensagens de erro, exemplos e testes.
+
+**Estado:** contrato experimental `0.1`, ADR, JSON Schema e testes implementados;
+revisão e merge da pull request são o gate de conclusão. O formato ainda pode
+mudar de maneira incompatível antes de uma versão estável.
 
 ## Fase 2 — CLI e ciclo de vida
 
