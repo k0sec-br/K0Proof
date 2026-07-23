@@ -1,6 +1,7 @@
 # Configuração do GitHub
 
 **Última verificação:** 2026-07-23
+
 **Repositório:** `k0sec-br/K0Proof`
 
 Este documento distingue estado aplicado de configuração planejada. Confirme novamente pela API antes de assumir que uma configuração continua ativa.
@@ -15,12 +16,14 @@ Este documento distingue estado aplicado de configuração planejada. Confirme n
 | Issues | habilitadas |
 | Discussions | habilitadas via API |
 | Projects no repositório | habilitados |
-| GitHub Project v2 | bloqueado por falta de escopos do token |
-| Branch inicial planejada | `develop` |
+| GitHub Project v2 | público, criado e vinculado |
+| Branch default | `develop` |
+| Proteção de `develop` | aplicada |
+| Private vulnerability reporting | habilitado |
 | `main` | não criar na fundação |
 | Tags e releases | não criar na fundação |
-| Milestone v0.1 | criada |
-| Issue de bootstrap | criada como #1 |
+| Milestone v0.1 | concluída |
+| Issue de bootstrap | #1 concluída |
 
 O remote local deve ser exatamente:
 
@@ -30,19 +33,9 @@ https://github.com/k0sec-br/K0Proof.git
 
 ## Project público
 
-A tentativa via GitHub CLI foi bloqueada porque o token autenticado não possui `project` e `read:project`. Não foi solicitado novo escopo automaticamente.
+O [K0Proof Roadmap](https://github.com/orgs/k0sec-br/projects/1) é público, pertence à organização K0Sec e está vinculado ao repositório. A criação ocorreu após um administrador conceder o escopo `project` ao GitHub CLI.
 
-Quando um administrador decidir conceder os escopos, execute:
-
-```bash
-gh auth refresh -s project,read:project
-gh project create --owner k0sec-br --title "K0Proof Roadmap"
-gh project edit <number> --owner k0sec-br --visibility PUBLIC \
-  --description "Public roadmap for the K0Proof open source project."
-gh project link <number> --owner k0sec-br --repo K0Proof
-```
-
-Configure o campo `Status` com:
+O campo `Status` utiliza:
 
 1. Ideas
 2. Backlog
@@ -52,20 +45,21 @@ Configure o campo `Status` com:
 6. Merged into develop
 7. Released
 
-Adicione as issues do backlog e use automações com cuidado. `Merged into develop` não significa `Released`.
+As issues #1–#10 foram adicionadas e classificadas. A issue de bootstrap está em `Merged into develop`; tarefas imediatamente assumíveis estão em `Ready`; tarefas com dependências estão em `Backlog`. `Merged into develop` não significa `Released`.
 
 ## Proteção de `develop`
 
-Aplicar após o primeiro push excepcional:
+Aplicada após o primeiro push excepcional:
 
-- pull request obrigatória;
-- uma aprovação;
+- pull request obrigatória com uma aprovação;
+- revisão anterior descartada quando novos commits são enviados;
+- aprovação do último push por outra pessoa;
 - conversas resolvidas;
+- regras aplicadas também a administradores;
 - force push e exclusão bloqueados;
-- CI obrigatória somente após o workflow existir e passar;
 - issue relacionada e checklist verificados em revisão.
 
-Não configure um status check inexistente, pois isso bloquearia todas as PRs. Se rulesets ou proteção não estiverem disponíveis no plano/permissão, mantenha o bloqueio documentado.
+Status checks obrigatórios permanecem sem configuração até existir um workflow de CI confiável. Configurar um check inexistente bloquearia todas as pull requests.
 
 ## Proteção futura de `main`
 
