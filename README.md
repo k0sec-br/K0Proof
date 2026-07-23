@@ -82,7 +82,7 @@ O plano incremental está em [PLANS.md](PLANS.md):
 7. patch e reteste;
 8. mutation testing.
 
-O [milestone v0.1](https://github.com/k0sec-br/K0Proof/milestone/1) acompanha a fundação. O GitHub Project público ainda depende de permissão adicional; o estado verificado e a configuração planejada estão em [docs/GITHUB_SETUP.md](docs/GITHUB_SETUP.md).
+O [milestone v0.1](https://github.com/k0sec-br/K0Proof/milestone/1) registra a fundação concluída. O trabalho atual e as próximas fases estão organizados no [K0Proof Roadmap](https://github.com/orgs/k0sec-br/projects/1). O estado verificado das configurações está em [docs/GITHUB_SETUP.md](docs/GITHUB_SETUP.md).
 
 ## Como participar
 
