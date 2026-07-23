@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Private security report
+    url: https://github.com/k0sec-br/K0Proof/security/advisories/new
+    about: Report a real vulnerability privately. Do not open a public issue.
+  - name: Questions and open ideas
+    url: https://github.com/k0sec-br/K0Proof/discussions
+    about: Ask for help or discuss ideas that are not yet actionable.

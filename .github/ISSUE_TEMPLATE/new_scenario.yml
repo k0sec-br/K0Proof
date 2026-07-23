@@ -1,0 +1,98 @@
+name: New Scenario Pack
+description: Propose a safe, reproducible cybersecurity scenario.
+title: "[Scenario]: "
+labels:
+  - "type: scenario"
+  - "area: lab"
+  - "status: needs triage"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Scenario Packs must use only fictitious data and authorized local targets. Malware, kernel exploits, external targets, privileged containers, and real credentials are not accepted.
+  - type: checkboxes
+    id: safety_checks
+    attributes:
+      label: Safety checks
+      options:
+        - label: The scenario targets only services inside its isolated lab.
+          required: true
+        - label: It uses only fictitious accounts, credentials, files, and data.
+          required: true
+        - label: It requires no malware, kernel exploit, privileged container, Docker socket, or host directory.
+          required: true
+        - label: I read the threat model and Scenario Format proposal.
+          required: true
+  - type: input
+    id: scenario_name
+    attributes:
+      label: Scenario name
+    validations:
+      required: true
+  - type: textarea
+    id: learning_problem
+    attributes:
+      label: Problem and learning objective
+    validations:
+      required: true
+  - type: textarea
+    id: incident_flow
+    attributes:
+      label: Incident flow
+      description: Describe attack, evidence, investigation, detection, patch, retest, and legitimate behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: vulnerable_state
+    attributes:
+      label: Vulnerable and patched states
+      description: Explain the intentional vulnerability, the patch, and how legitimate behavior is preserved.
+    validations:
+      required: true
+  - type: textarea
+    id: telemetry
+    attributes:
+      label: Telemetry and ground truth
+      description: List raw sources, normalized evidence, and how ground truth remains separate.
+    validations:
+      required: true
+  - type: textarea
+    id: detections
+    attributes:
+      label: Detection and benign controls
+    validations:
+      required: true
+  - type: textarea
+    id: mappings
+    attributes:
+      label: Standards mappings
+      description: Include candidate ATT&CK, D3FEND, OWASP, or NICE references without inventing mappings.
+  - type: textarea
+    id: resources
+    attributes:
+      label: Runtime, limits, and cleanup
+      description: Estimate services, CPU, memory, duration, network, volumes, and cleanup.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+    validations:
+      required: true
+  - type: textarea
+    id: risks
+    attributes:
+      label: Risks and open questions
+    validations:
+      required: true
+  - type: dropdown
+    id: difficulty
+    attributes:
+      label: Contributor difficulty
+      options:
+        - Beginner
+        - Intermediate
+        - Advanced
+    validations:
+      required: true

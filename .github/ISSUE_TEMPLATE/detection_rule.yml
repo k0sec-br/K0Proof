@@ -1,0 +1,75 @@
+name: Detection rule
+description: Propose or improve a detection and its validation.
+title: "[Detection]: "
+labels:
+  - "type: detection"
+  - "area: detection"
+  - "status: needs triage"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A detection must operate on telemetry, never ground truth or artificial labels such as `malicious: true`.
+  - type: input
+    id: behavior
+    attributes:
+      label: Behavior to detect
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Scenario and threat context
+    validations:
+      required: true
+  - type: textarea
+    id: log_sources
+    attributes:
+      label: Required log sources and fields
+    validations:
+      required: true
+  - type: textarea
+    id: logic
+    attributes:
+      label: Proposed rule logic
+      description: Explain selections, correlation, grouping, counts, and windows.
+    validations:
+      required: true
+  - type: textarea
+    id: malicious_cases
+    attributes:
+      label: Malicious test cases
+      description: Include safe variants and expected matches.
+    validations:
+      required: true
+  - type: textarea
+    id: benign_controls
+    attributes:
+      label: Benign controls and false positives
+    validations:
+      required: true
+  - type: textarea
+    id: sigma_scope
+    attributes:
+      label: Sigma compatibility
+      description: Identify the specification features required; do not claim full compatibility.
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: References and mappings
+  - type: dropdown
+    id: difficulty
+    attributes:
+      label: Suggested difficulty
+      options:
+        - Beginner
+        - Intermediate
+        - Advanced
+    validations:
+      required: true

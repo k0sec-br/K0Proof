@@ -1,0 +1,58 @@
+name: Documentation
+description: Improve clarity, accessibility, translation, or accuracy.
+title: "[Docs]: "
+labels:
+  - "type: documentation"
+  - "area: docs"
+  - "status: needs triage"
+body:
+  - type: input
+    id: location
+    attributes:
+      label: Document or section
+      placeholder: docs/ARCHITECTURE.md — Security
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is missing, unclear, inaccessible, outdated, or incorrect?
+    validations:
+      required: true
+  - type: textarea
+    id: audience
+    attributes:
+      label: Audience and context
+    validations:
+      required: true
+  - type: textarea
+    id: objective
+    attributes:
+      label: Objective and scope
+    validations:
+      required: true
+  - type: textarea
+    id: out_of_scope
+    attributes:
+      label: Out of scope
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      placeholder: |
+        - [ ] Content is technically accurate
+        - [ ] Local links pass validation
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: References
+      description: Prefer official and primary sources for technical claims.
+  - type: checkboxes
+    id: contribution
+    attributes:
+      label: Contribution
+      options:
+        - label: I am willing to open a pull request.

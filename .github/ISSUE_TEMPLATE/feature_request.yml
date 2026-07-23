@@ -1,0 +1,92 @@
+name: Feature request
+description: Propose a scoped improvement with user value.
+title: "[Feature]: "
+labels:
+  - "type: feature"
+  - "status: needs triage"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use Discussions for ideas that are not yet actionable. A feature should preserve the MVP scope and threat model.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Pre-flight checks
+      options:
+        - label: I searched issues and Discussions for related proposals.
+          required: true
+        - label: I read the product specification, MVP, and threat model.
+          required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: Which user problem does this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Who needs this and in which workflow?
+    validations:
+      required: true
+  - type: textarea
+    id: objective
+    attributes:
+      label: Objective
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Proposed scope
+      description: List the smallest useful deliverable.
+    validations:
+      required: true
+  - type: textarea
+    id: out_of_scope
+    attributes:
+      label: Out of scope
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      placeholder: |
+        - [ ] Observable outcome one
+        - [ ] Observable outcome two
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives and trade-offs
+  - type: textarea
+    id: security
+    attributes:
+      label: Security, resource, and contributor impact
+      description: Consider threat model, complexity, dependencies, hardware, and accessibility.
+    validations:
+      required: true
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Dependencies and references
+  - type: dropdown
+    id: difficulty
+    attributes:
+      label: Suggested difficulty
+      options:
+        - Beginner
+        - Intermediate
+        - Advanced
+        - Needs assessment
+    validations:
+      required: true
+  - type: textarea
+    id: contribution
+    attributes:
+      label: Ways to contribute
