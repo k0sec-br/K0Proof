@@ -1,0 +1,115 @@
+schema_version: "0.1"
+scenario_version: "0.1.0"
+id: test-scenario
+name: Test Scenario
+description: Safe fixture for manifest validation tests.
+license: Apache-2.0
+authors:
+  - name: K0Proof test contributors
+difficulty: beginner
+prerequisites: []
+runtime:
+  engine: compose
+  definition: lab/compose.yml
+  total_timeout_seconds: 600
+  step_timeout_seconds: 60
+  egress: denied
+  image_pull: never
+networks:
+  - id: isolated
+    internal: true
+volumes:
+  - id: scenario-data
+    ephemeral: true
+    max_size_megabytes: 128
+services:
+  - id: application
+    compose_service: application
+    role: application
+    networks:
+      - isolated
+    volumes:
+      - scenario-data
+    healthcheck_required: true
+versions:
+  vulnerable:
+    service: application
+    build_target: vulnerable
+  patched:
+    service: application
+    build_target: patched
+seed:
+  required: true
+  generator_version: "0.1.0"
+resources:
+  max_memory_megabytes: 1024
+  max_cpus: 1.0
+  max_processes: 64
+  max_disk_megabytes: 512
+  max_log_megabytes: 32
+security:
+  privileged: false
+  root_user: false
+  docker_socket: false
+  host_paths: []
+  devices: []
+  published_host: 127.0.0.1
+  no_new_privileges: true
+  read_only_root_filesystem: true
+  capabilities_drop:
+    - ALL
+  capabilities_add: []
+emulation:
+  - id: test-emulation
+    definition: emulation/test.yml
+    targets:
+      - application
+    timeout_seconds: 30
+    max_attempts: 10
+telemetry:
+  - id: application-events
+    service: application
+    kind: application
+    definition: telemetry/application.yml
+detections:
+  - id: test-detection
+    format: sigma
+    rule: detections/test-rule.yml
+    telemetry_sources:
+      - application-events
+ground_truth:
+  definition: ground-truth/expected.yml
+  participant_visible: false
+benign_controls:
+  - id: legitimate-action
+    definition: benign-controls/legitimate.yml
+    targets:
+      - application
+    timeout_seconds: 30
+assertions:
+  - id: vulnerable-result
+    kind: vulnerable_behavior_succeeds
+    target: test-emulation
+  - id: patched-result
+    kind: patched_behavior_blocked
+    target: test-emulation
+  - id: detection-result
+    kind: detection_matches
+    target: test-detection
+  - id: benign-result
+    kind: benign_control_no_alert
+    target: legitimate-action
+  - id: legitimate-result
+    kind: legitimate_behavior_preserved
+    target: legitimate-action
+  - id: cleanup-result
+    kind: cleanup_complete
+    target: runtime
+mappings:
+  attack:
+    - T1110.003
+  d3fend: []
+  owasp:
+    - A07:2025
+  references:
+    - https://attack.mitre.org/techniques/T1110/003/

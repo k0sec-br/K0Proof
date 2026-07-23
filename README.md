@@ -9,9 +9,13 @@ K0Proof é uma iniciativa open source da comunidade brasileira de ciberseguranç
 ## Estado atual
 
 > [!WARNING]
-> O K0Proof está em fundação e ainda não está pronto para uso real. Não há Runner, CLI funcional ou cenário executável nesta versão.
+> O K0Proof está em desenvolvimento inicial e ainda não está pronto para uso
+> real. Não há Runner, CLI funcional ou cenário executável nesta versão.
 
-Esta primeira fase estabelece visão, arquitetura proposta, threat model, governança e fluxo público de desenvolvimento. O formato de cenário permanece em discussão; nenhuma compatibilidade completa com Sigma, OCSF, Docker ou Podman foi implementada ou prometida.
+A fundação do projeto está concluída. O contrato experimental `0.1` do Scenario
+Manifest possui modelos Pydantic, loader YAML defensivo, JSON Schema, exemplos e
+testes. Ele valida arquivos sem iniciar recursos; nenhuma compatibilidade
+completa com Sigma, OCSF, Docker Compose ou Podman foi implementada ou prometida.
 
 ## O problema
 
@@ -48,7 +52,26 @@ validação → ambiente efêmero → emulação/atividade benigna
                     relatório
 ```
 
-O MVP considera Python, Typer, Pydantic, pytest e Docker Compose. JSON estruturado será o ponto de partida para eventos; Parquet e DuckDB serão avaliados. Podman rootless é uma meta de compatibilidade, não uma garantia atual. Decisões e limites estão em [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+O MVP considera Python, Typer, Pydantic, pytest e Docker Compose. Pydantic e
+PyYAML já sustentam o manifest experimental; Typer e o runtime continuam
+planejados. JSON estruturado será o ponto de partida para eventos; Parquet e
+DuckDB serão avaliados. Podman rootless é uma meta de compatibilidade, não uma
+garantia atual. Decisões e limites estão em
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Validar o manifest experimental
+
+O código atual exige Python 3.11 ou superior. Em um clone de desenvolvimento:
+
+```bash
+python -m venv .venv
+.venv/bin/python -m pip install -e ".[dev]"
+.venv/bin/python -m pytest
+```
+
+O exemplo completo, o JSON Schema e a API de carregamento estão documentados em
+[docs/SCENARIO_FORMAT.md](docs/SCENARIO_FORMAT.md). A validação é somente leitura
+e ainda não substitui o futuro preflight da definição Compose.
 
 ## Primeiro cenário: Operação Eclipse
 

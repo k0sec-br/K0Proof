@@ -81,4 +81,9 @@ Nenhum critério funcional supera [THREAT_MODEL.md](THREAT_MODEL.md). Se o isola
 
 ## Dependências de decisão
 
-O schema só será implementado após discussão de [SCENARIO_FORMAT.md](SCENARIO_FORMAT.md). Armazenamento e detecção dependem de medições e ADRs adicionais. Compatibilidade Podman continua experimental até haver matriz de testes.
+O contrato experimental `0.1` do manifest e suas decisões estão documentados em
+[SCENARIO_FORMAT.md](SCENARIO_FORMAT.md) e no
+[ADR 0004](adr/0004-experimental-scenario-manifest.md). A revisão e integração
+desse contrato são o gate para a CLI e o preflight de Compose. Armazenamento e
+detecção dependem de medições e ADRs adicionais. Compatibilidade Podman continua
+experimental até haver matriz de testes.

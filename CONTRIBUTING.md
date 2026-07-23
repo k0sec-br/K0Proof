@@ -43,7 +43,21 @@ Abra a pull request para `develop`, inclua `Closes #123`, preencha o template e 
 - Cenários devem ser determinísticos por seed, limitados por tempo e recursos e seguros por padrão.
 - TODOs relevantes devem apontar para uma issue.
 
-Os comandos de validação evoluirão com o projeto. Para a fundação documental, valide YAML, Markdown e links locais conforme [docs/DEVELOPMENT_WORKFLOW.md](docs/DEVELOPMENT_WORKFLOW.md).
+Para alterações Python, prepare o ambiente e execute as validações:
+
+```bash
+python -m venv .venv
+.venv/bin/python -m pip install -e ".[dev]"
+.venv/bin/python -m pytest
+.venv/bin/python -m ruff check src tests scripts
+.venv/bin/python -m ruff format --check src tests scripts
+.venv/bin/python -m mypy src tests
+```
+
+Mudanças no modelo do manifest também devem executar
+`.venv/bin/python scripts/export_manifest_schema.py` e versionar o JSON Schema
+resultante. Valide Markdown, YAML e links locais conforme
+[docs/DEVELOPMENT_WORKFLOW.md](docs/DEVELOPMENT_WORKFLOW.md).
 
 ## Tipos de contribuição
 

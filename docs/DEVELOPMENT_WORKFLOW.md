@@ -82,7 +82,31 @@ Antes de enviar:
 6. confirme branch e remote;
 7. verifique impacto em documentação e threat model.
 
-Na fundação, os comandos locais recomendados são:
+Crie um ambiente Python 3.11 ou superior e instale as dependências fixadas:
+
+```bash
+python -m venv .venv
+.venv/bin/python -m pip install -e ".[dev]"
+```
+
+Os comandos locais obrigatórios para código Python são:
+
+```bash
+.venv/bin/python -m pytest
+.venv/bin/python -m ruff check src tests scripts
+.venv/bin/python -m ruff format --check src tests scripts
+.venv/bin/python -m mypy src tests
+```
+
+Quando o modelo do manifest mudar, regenere o artefato e confirme que o teste de
+paridade passa:
+
+```bash
+.venv/bin/python scripts/export_manifest_schema.py
+.venv/bin/python -m pytest tests/manifest/test_schema.py
+```
+
+As validações de documentação e estrutura continuam sendo:
 
 ```bash
 ruby -e 'require "yaml"; Dir[".github/**/*.yml"].each { |path| YAML.load_file(path, aliases: false) }'
@@ -90,7 +114,11 @@ npx --yes markdownlint-cli2 "**/*.md"
 git diff --check
 ```
 
-Dependências baixadas apenas para validação não devem ser adicionadas ao repositório. Links locais podem ser verificados por script read-only. A CI futura fixará Actions por SHA e não fornecerá segredos a código de PR.
+O arquivo `requirements-dev.lock` registra o ambiente de validação completo; as
+dependências do projeto permanecem declaradas em `pyproject.toml`. Dependências
+baixadas não devem ser adicionadas ao repositório. Links locais podem ser
+verificados por script read-only. A CI futura fixará Actions por SHA e não
+fornecerá segredos a código de PR.
 
 ## Segurança durante desenvolvimento
 

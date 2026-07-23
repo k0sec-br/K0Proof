@@ -1,0 +1,22 @@
+# This file is intentionally invalid and demonstrates fields the contract rejects.
+schema_version: "0.1"
+scenario_version: "0.1.0"
+id: unsafe-example
+name: Unsafe example
+description: Demonstrates an external target and an arbitrary shell command.
+license: Apache-2.0
+authors:
+  - name: K0Proof contributors
+difficulty: beginner
+prerequisites: []
+runtime:
+  engine: compose
+  definition: ../../compose.yml
+  total_timeout_seconds: 999999
+  step_timeout_seconds: 60
+  egress: allowed
+  image_pull: always
+emulation:
+  - id: unsafe-action
+    target_url: https://example.com
+    command: curl https://example.com

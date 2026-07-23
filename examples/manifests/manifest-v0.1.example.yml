@@ -1,0 +1,132 @@
+schema_version: "0.1"
+scenario_version: "0.1.0"
+id: operation-eclipse
+name: Operation Eclipse
+description: Reproducible authentication and access-control incident regression lab.
+license: Apache-2.0
+authors:
+  - name: K0Proof contributors
+difficulty: beginner
+prerequisites:
+  - Docker Compose fundamentals
+
+runtime:
+  engine: compose
+  definition: lab/compose.yml
+  total_timeout_seconds: 600
+  step_timeout_seconds: 60
+  egress: denied
+  image_pull: never
+
+networks:
+  - id: isolated
+    internal: true
+
+volumes:
+  - id: scenario-data
+    ephemeral: true
+    max_size_megabytes: 256
+
+services:
+  - id: application
+    compose_service: application
+    role: application
+    networks:
+      - isolated
+    volumes:
+      - scenario-data
+    healthcheck_required: true
+
+versions:
+  vulnerable:
+    service: application
+    build_target: vulnerable
+  patched:
+    service: application
+    build_target: patched
+
+seed:
+  required: true
+  generator_version: "0.1.0"
+
+resources:
+  max_memory_megabytes: 2048
+  max_cpus: 2.0
+  max_processes: 128
+  max_disk_megabytes: 1024
+  max_log_megabytes: 64
+
+security:
+  privileged: false
+  root_user: false
+  docker_socket: false
+  host_paths: []
+  devices: []
+  published_host: 127.0.0.1
+  no_new_privileges: true
+  read_only_root_filesystem: true
+  capabilities_drop:
+    - ALL
+  capabilities_add: []
+
+emulation:
+  - id: password-spray
+    definition: emulation/password-spray.yml
+    targets:
+      - application
+    timeout_seconds: 30
+    max_attempts: 20
+
+telemetry:
+  - id: application-events
+    service: application
+    kind: application
+    definition: telemetry/application-events.yml
+
+detections:
+  - id: password-spray-detection
+    format: sigma
+    rule: detections/password-spray.yml
+    telemetry_sources:
+      - application-events
+
+ground_truth:
+  definition: ground-truth/expected.yml
+  participant_visible: false
+
+benign_controls:
+  - id: legitimate-login
+    definition: benign-controls/legitimate-login.yml
+    targets:
+      - application
+    timeout_seconds: 30
+
+assertions:
+  - id: vulnerable-attack-succeeds
+    kind: vulnerable_behavior_succeeds
+    target: password-spray
+  - id: patched-attack-blocked
+    kind: patched_behavior_blocked
+    target: password-spray
+  - id: detection-fires
+    kind: detection_matches
+    target: password-spray-detection
+  - id: benign-control-is-quiet
+    kind: benign_control_no_alert
+    target: legitimate-login
+  - id: legitimate-login-works
+    kind: legitimate_behavior_preserved
+    target: legitimate-login
+  - id: cleanup-finishes
+    kind: cleanup_complete
+    target: runtime
+
+mappings:
+  attack:
+    - T1110.003
+  d3fend: []
+  owasp:
+    - A07:2025
+  references:
+    - https://attack.mitre.org/techniques/T1110/003/
+    - https://owasp.org/Top10/2025/A07_2025-Authentication_Failures/
