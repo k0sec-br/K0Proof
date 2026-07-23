@@ -19,6 +19,11 @@ def validate_pack_path(value: str) -> str:
         raise ValueError("must not contain NUL bytes")
     if "\\" in value:
         raise ValueError("must use forward slashes for portable pack-relative paths")
+
+    path = PurePosixPath(value)
+    if path.is_absolute():
+        raise ValueError("must be relative to the Scenario Pack root")
+
     segments = value.split("/")
     if any(segment in {"", ".", ".."} for segment in segments):
         raise ValueError("must not contain empty, current-directory, or parent-directory segments")
@@ -27,10 +32,6 @@ def validate_pack_path(value: str) -> str:
             "must contain only portable ASCII letters, digits, dots, underscores, "
             "hyphens, and forward slashes"
         )
-
-    path = PurePosixPath(value)
-    if path.is_absolute():
-        raise ValueError("must be relative to the Scenario Pack root")
     return value
 
 

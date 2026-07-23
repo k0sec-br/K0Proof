@@ -135,6 +135,17 @@ def test_manifest_rejects_non_portable_or_escaping_paths(
     assert "runtime.definition" in {issue.location for issue in error.issues}
 
 
+def test_manifest_explains_that_absolute_paths_must_be_relative(
+    valid_data: dict[str, Any],
+) -> None:
+    invalid = deepcopy(valid_data)
+    invalid["runtime"]["definition"] = "/tmp/compose.yml"  # noqa: S108
+
+    error = _validation_error(invalid)
+
+    assert "must be relative to the Scenario Pack root" in str(error)
+
+
 def test_manifest_accepts_global_safety_ceilings(valid_data: dict[str, Any]) -> None:
     boundary = deepcopy(valid_data)
     boundary["runtime"]["total_timeout_seconds"] = MAX_TOTAL_TIMEOUT_SECONDS
